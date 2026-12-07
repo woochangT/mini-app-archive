@@ -239,6 +239,17 @@ const save=()=>{S.ts=Date.now();saveLocal()};
 const packS=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 const unpackS=t=>norm(JSON.parse(decodeURIComponent(escape(atob(t.trim())))));
 
+const B=()=>S[S.dir];
+const KOR=()=>S.dir==='k';
+const it=id=>B().items[id]||(B().items[id]={seen:0,pend:false,wrong:0,last:'',pos:{},conf:'',tgt:''});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const inRange=()=>D.filter(d=>!S.range||d.p===S.range);
+const sci=d=>`<span class="it">${esc(d.g)}</span> <span class="it" style="font-weight:400">${esc(d.t)}</span>`;
+const toastEl=$('toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)};
+const show=v=>{for(const s of['home','play','end','log'])$(s).hidden=s!==v;window.scrollTo(0,0)};
+
 /* ---------- keyboard: keep the typing row above it, tap empty space to close ---------- */
 const vv=window.visualViewport;
 function fit(){
