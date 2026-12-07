@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>속명 받아쓰기 · 조경식물</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Newsreader:ital,opsz,wght@1,6..72,500&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* VOICE: 조용한 단어장, 시험 전날 밤의 집중
+   IDEA: 표본 라벨 — 국명은 크게, 속명은 이탤릭
+   PICTURE: 글자 한 칸씩 맞춰 놓은 철자 대조판
+   COLOUR and TYPE: 종이색 바탕, 잎 녹색, 오답 주황 · Noto Sans KR + Newsreader 이탤릭 + JetBrains Mono
+   LAYOUT: 휴대폰 한 열, 키보드가 올라오면 입력줄이 항상 키보드 위로 */
+:root{color-scheme:light dark;--bg:light-dark(#F5F2EA,#141915);--card:light-dark(#FFFDF8,#1D241E);--ink:light-dark(#1F2A22,#ECE8DD);--mute:light-dark(#5E6359,#A9AEA3);--line:light-dark(#DDD6C6,#343C35);--track:light-dark(#E9E3D5,#2A322B);--green:light-dark(#2F6B4F,#3E8462);--gsoft:light-dark(#E3EDE6,#22362A);--gtext:light-dark(#2F6B4F,#8DD0A9);--or:light-dark(#C2410C,#E0763A);--osoft:light-dark(#FBE4D5,#3A2418);--otext:light-dark(#9A3412,#F5A97A);--amb:light-dark(#8A5A00,#F2C46B);--asoft:light-dark(#FBF0D2,#3A3018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono','Noto Sans KR',ui-monospace,monospace}.it{font-family:'Newsreader',Georgia,serif;font-style:italic;font-weight:500}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:480px;margin:0 auto;min-height:100dvh;padding:12px 20px 28px;display:flex;flex-direction:column}
+.view{display:flex;flex-direction:column;gap:18px;flex:1}
+.view[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:8px;min-height:44px;padding-right:48px}
+.ib{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;padding:0;border-radius:12px;cursor:pointer;flex:none}
+#fs{position:fixed;top:12px;right:max(12px,calc(50vw - 228px));z-index:5;color:var(--ink)}
+.small{font-size:13px;color:var(--mute);font-weight:500}
+h1{margin:0;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.btn{height:56px;border-radius:14px;border:0;font-weight:700;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.pri{background:var(--green);color:#fff}.ora{background:var(--or);color:#fff}
+.sec{background:var(--card);border:1px solid var(--line)}
+.oline{background:var(--card);border:2px solid var(--or);color:var(--otext)}
+.btn:disabled{background:var(--track);color:var(--mute);cursor:default}
+.link{height:44px;border:0;background:none;color:var(--gtext);font-weight:500;font-size:15px;cursor:pointer}
+.chip{padding:6px 10px;border-radius:8px;background:var(--osoft);color:var(--otext);font-size:13px}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:10px}
+.track{height:10px;border-radius:5px;background:var(--track);display:flex;overflow:hidden}
+.dot{width:8px;height:8px;border-radius:4px;display:inline-block;margin-right:5px}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;max-width:min(440px,90vw);z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+
+<button id="fs" class="ib" aria-label="전체화면"></button>
+
+<main id="app">
+
+<style>
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--track);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:48px;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:15px;cursor:pointer;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.seg button small{font-weight:500;font-size:11px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ranges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rg{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500;cursor:pointer;padding:4px 8px}
+.rg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+</style>
+<section id="home" class="view">
+  <div class="bar"><a href="../../" class="small" style="color:var(--mute);text-decoration:none;display:flex;align-items:center;gap:4px;min-height:44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>앱 모음</a><span class="small" style="margin-left:auto">2026-2 조경식물학 및 실습</span></div>
+  <div>
+    <h1 style="font-size:34px" id="hTitle">속명 받아쓰기</h1>
+    <p style="margin:6px 0 0;color:var(--mute);font-size:14px" id="hSub"></p>
+  </div>
+  <div class="seg" id="dirSeg" role="group" aria-label="문제 방향">
+    <button data-d="g"><span>국명 → 속명</span><small>속명 쓰기</small></button>
+    <button data-d="k"><span>속명 → 국명</span><small>국명 쓰기</small></button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px"><div class="card" id="prog"></div><span style="font-size:12px;font-weight:500;padding-left:4px;color:var(--mute)">기록은 이 기기 브라우저에 저장돼요 · 다른 기기로는 오답 노트의 ‘기록 옮기기’로</span></div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="small" style="font-weight:700">범위</span>
+    <div class="ranges" id="ranges"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <span class="small" style="font-weight:700">자주 틀리는 자리</span>
+    <div id="tags" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  </div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+    <button class="btn pri" id="goAll">전체 풀기</button>
+    <button class="btn oline" id="goWrong"></button>
+    <button class="link" id="goLog">오답 노트 보기</button>
+  </div>
+</section>
+
+<style>
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:140px;justify-content:center;text-align:center}
+.kb .stage{min-height:0}
+.ans{width:100%;height:60px;border-radius:14px;border:2px solid var(--ink);background:var(--card);padding:0 16px;font-family:'JetBrains Mono','Noto Sans KR',monospace;font-size:24px;letter-spacing:1px;outline:none}
+.kor .ans{font-family:'Noto Sans KR',sans-serif;letter-spacing:0}
+.ans.ok{border-color:var(--green)}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cmp{display:grid;gap:2px;margin:0 auto}
+.cl{height:34px;display:grid;place-items:center;border-radius:6px}
+.cl.bad{background:var(--or);color:#fff}.cl.miss{border:1px dashed var(--or)}
+.check{width:64px;height:64px;border-radius:32px;background:var(--green);color:#fff;display:grid;place-items:center;animation:pop .25s}
+.check.h{background:var(--amb)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;text-align:left}
+.pair>div{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}
+.hint{height:56px;border-radius:14px;border:2px dashed var(--amb);background:var(--asoft);color:var(--amb);font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.hint .n{position:absolute;top:-9px;right:-6px;background:var(--amb);color:var(--bg);font-size:12px;border-radius:10px;padding:1px 7px;min-width:22px}
+.hint:active{transform:scale(.97)}
+.copyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.copyrow .btn{width:92px;height:60px;font-size:16px}
+</style>
+<section id="play" class="view" hidden style="gap:12px">
+  <div class="bar">
+    <button class="ib" id="quit" aria-label="그만하기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="track" style="flex:1;height:6px"><div id="pbar" style="background:var(--green);width:0"></div></div>
+    <span class="mono small" id="pcount" style="font-weight:700"></span>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;min-height:26px">
+    <span class="small" id="mode"></span>
+    <span class="pill" id="combo"></span>
+  </div>
+  <div class="stage" id="stage" aria-live="polite"></div>
+  <form id="ansForm" autocomplete="off" style="display:flex;flex-direction:column;gap:8px">
+    <label for="ans" class="small" id="ansLabel">속명</label>
+    <input id="ans" class="ans" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    <span class="small" style="font-size:12px" id="ansHint"></span>
+    <div class="acts" id="acts" style="margin-top:4px">
+      <button type="button" class="hint" id="hintBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>힌트 한 글자<span class="n" id="hintN" hidden></span></button>
+      <button class="btn pri" id="ansBtn">확인</button>
+    </div>
+  </form>
+  <form id="copyForm" autocomplete="off" hidden style="display:flex;flex-direction:column;gap:8px">
+    <label for="copy" style="font-size:14px;font-weight:700">정답을 보고 똑같이 한 번 쓰세요</label>
+    <div class="copyrow">
+      <input id="copy" class="ans" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="next">
+      <button class="btn" id="copyBtn" disabled>다음</button>
+    </div>
+  </form>
+  <div id="after"></div>
+</section>
+
+<section id="end" class="view" hidden></section>
+
+<style>
+.row{padding:12px 14px;display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.hl{background:var(--or);color:#fff;border-radius:3px}
+</style>
+<section id="log" class="view" hidden></section>
+
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const RAW=`페튜니아|Petunia|× hybrida|가지과|1
+매리골드|Tagetes|spp.|국화과|1
+백일홍|Zinnia|spp.|국화과|1
+금잔화|Calendula|officinalis|국화과|1
+데이지|Bellis|perennis|국화과|1
+마가렛데이지|Argyranthemum|frutescens|국화과|1
+샤스타데이지|Leucanthemum|× superbum|국화과|1
+가자니아|Gazania|spp.|국화과|1
+시네라리아|Pericallis|× hybrida|국화과|1
+아게라텀|Ageratum|houstonianum|국화과|1
+루드베키아|Rudbeckia|spp.|국화과|1
+금계국|Coreopsis|spp.|국화과|1
+코스모스|Cosmos|bipinnatus|국화과|1
+백묘국|Jacobaea|maritima|국화과|1
+다알리아|Dahlia|spp.|국화과|1
+샐비어|Salvia|spp.|꿀풀과|1
+콜레우스|Coleus|spp.|꿀풀과|1
+플록스|Phlox|spp.|꽃고비과|1
+팬지, 제비꽃|Viola|× wittrockiana|제비꽃과|1
+버베나|Verbena|spp.|마편초과|1
+델피니움|Delphinium|spp.|미나리아재비과|2
+아네모네|Anemone|coronaria|미나리아재비과|2
+라넌큘러스|Ranunculus|asiaticus|미나리아재비과|2
+아프리카봉선화|Impatiens|walleriana|봉선화과|2
+뉴기니아봉선화|Impatiens|hawkeri|봉선화과|2
+아이리스|Iris|spp.|붓꽃과|2
+옥잠화|Hosta|plantaginea|비짜루과|2
+비비추|Hosta|spp.|비짜루과|2
+원추리|Hemerocallis|spp.|아스포델루스과|2
+튤립|Tulipa|spp.|백합과|2
+맨드라미|Celosia|spp.|비름과|2
+리빙스턴데이지|Cleretum|bellidiforme|번행초과|2
+패랭이|Dianthus|chinensis|석죽과|2
+아가판서스|Agapanthus|africanus|수선화과|2
+수선화|Narcissus|spp.|수선화과|2
+꽃양배추(색양배추)|Brassica|oleracea var. acephala|십자화과|2
+프리뮬러, 앵초|Primula|× polyantha|앵초과|2
+캄파눌라|Campanula|spp.|초롱꽃과|2
+루피너스|Lupinus|spp.|콩과|2
+디기탈리스|Digitalis|spp.|질경이과|2
+칸나|Canna|spp.|홍초과|2
+댕강나무류|Abelia|spp.|인동과|3
+회양목|Buxus|spp.|회양목과|3
+흰말채나무|Cornus|alba|층층나무과|3
+사철나무|Euonymus|japonicus|노박덩굴과|3
+화살나무|Euonymus|alatus|노박덩굴과|3
+무궁화|Hibiscus|syriacus|아욱과|3
+나무수국|Hydrangea|paniculata|수국과|3
+수국(깻잎수국)|Hydrangea|macrophylla|수국과|3
+미국수국|Hydrangea|arborescens|수국과|3
+산수국|Hydrangea|serrata|수국과|3
+쥐똥나무|Ligustrum|obtusifolium|물푸레나무과|3
+남천|Nandina|domestica|매자나무과|3
+맥문동|Liriope|muscari|비짜루과|3
+수호초|Pachysandra|terminalis|회양목과|3
+클레마티스|Clematis|spp.|미나리아재비과|3
+송악|Hedera|rhombea|두릅나무과|3
+잉글리시 아이비|Hedera|helix|두릅나무과|3
+등나무|Wisteria|spp.|콩과|3
+억새류|Miscanthus|spp.|벼과|3
+개나리|Forsythia|koreana|물푸레나무과|3
+황매화|Kerria|japonica|장미과|3`;
+const nz=s=>s.replace(/\s+/g,'');
+const D=RAW.split('\n').map((l,i)=>{
+  const [k,g,t,f,p]=l.split('|');
+  const names=k.split(/[,()]/).map(s=>nz(s)).filter(Boolean);
+  for(const n of names.slice())if(n.endsWith('류'))names.push(n.slice(0,-1));
+  return{id:i,k,g,t,f,p:+p,names};
+});
+const RANGES=[{v:0,l:'전체 62종'},{v:1,l:'1장 · 페튜니아~버베나'},{v:2,l:'2장 · 델피니움~칸나'},{v:3,l:'3장 · 댕강나무~황매화'}];
+const KEY='genus-spell-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function norm(o){
+  o=o&&typeof o==='object'?o:{};
+  if(o.items){o.g={items:o.items,tags:o.tags||{}};delete o.items;delete o.tags}
+  o.g=o.g||{items:{},tags:{}};o.k=o.k||{items:{},tags:{}};o.range=o.range||0;o.dir=o.dir||'g';o.ts=o.ts||0;
+  return o;
+}
+S=norm(S);
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.ts=Date.now();saveLocal()};
+
+/* ---------- backup: move records between devices by copy & paste ---------- */
+const packS=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+const unpackS=t=>norm(JSON.parse(decodeURIComponent(escape(atob(t.trim())))));
+
+/* ---------- keyboard: keep the typing row above it, tap empty space to close ---------- */
+const vv=window.visualViewport;
+function fit(){
+  const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,open=kb>120;
+  document.body.classList.toggle('kb',open);
+  $('app').style.paddingBottom=(open?kb+40:28)+'px';
+  const a=document.activeElement;if(!a||a.tagName!=='INPUT')return;
+  const f=a.closest('form')||a,r=f.getBoundingClientRect();
+  const top=vv?vv.offsetTop:0,bot=vv?vv.offsetTop+vv.height:innerHeight;
+  if(r.bottom>bot-10)window.scrollBy(0,r.bottom-bot+14);
+  else if(r.top<top+8)window.scrollBy(0,r.top-top-8);
+}
+const fitSoon=()=>{fit();setTimeout(fit,120);setTimeout(fit,380);setTimeout(fit,700)};
+if(vv){vv.addEventListener('resize',fitSoon)}
+window.addEventListener('resize',fitSoon);
+document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')fitSoon()});
+for(const el of document.querySelectorAll('input'))el.addEventListener('click',fitSoon);
+document.addEventListener('pointerdown',e=>{
+  const a=document.activeElement;
+  if(a&&a.tagName==='INPUT'&&!e.target.closest('input,button,a,label,select'))a.blur();
+});
+// buttons beside the input must not steal focus (keyboard stays up)
+for(const id of['hintBtn','ansBtn','copyBtn'])$(id).addEventListener('pointerdown',e=>e.preventDefault());
+
+/* ---------- fullscreen ---------- */
+const fsBtn=$('fs');
+const ICON_IN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+const ICON_OUT='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsIcon=()=>{const on=!!fsEl();fsBtn.innerHTML=on?ICON_OUT:ICON_IN;fsBtn.setAttribute('aria-label',on?'전체화면 나가기':'전체화면')};
+fsIcon();
+document.addEventListener('fullscreenchange',fsIcon);document.addEventListener('webkitfullscreenchange',fsIcon);
+fsBtn.addEventListener('click',async()=>{
+  const de=document.documentElement;
+  try{
+    if(fsEl()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+    else{const rq=de.requestFullscreen||de.webkitRequestFullscreen;if(!rq)throw 0;await rq.call(de)}
+  }catch(e){toast('이 브라우저에서는 전체화면을 쓸 수 없어요')}
+});
+
+/* ---------- home ---------- */
+function renderHome(){
+  const k=KOR();
+  $('hTitle').textContent=k?'국명 받아쓰기':'속명 받아쓰기';
+  $('hSub').textContent=k?'학명을 보고 국명을 끝까지 씁니다. 띄어쓰기는 보지 않아요.':'국명을 보고 속명을 첫 글자 대문자부터 끝까지 씁니다.';
+  for(const b of $('dirSeg').children)b.setAttribute('aria-pressed',b.dataset.d===S.dir);
+  const pool=inRange();let pass=0,pend=0,nw=0;
+  for(const d of pool){const x=B().items[d.id];if(!x||!x.seen)nw++;else if(x.pend)pend++;else pass++}
+  const n=pool.length,pc=v=>(v/n*100).toFixed(1)+'%';
+  $('prog').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><span style="font-weight:700;font-size:14px">통과한 종</span><span style="color:var(--mute);font-size:14px"><b style="font-size:26px;color:var(--ink)">${pass}</b> / ${n}</span></div>
+  <div class="track"><div style="width:${pc(pass)};background:var(--green)"></div><div style="width:${pc(pend)};background:var(--or)"></div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:12px"><span><i class="dot" style="background:var(--green)"></i>통과 ${pass}</span><span><i class="dot" style="background:var(--or)"></i>오답 대기 ${pend}</span><span><i class="dot" style="background:var(--line)"></i>안 푼 종 ${nw}</span></div>`;
+  $('ranges').innerHTML=RANGES.map(r=>`<button class="rg" data-r="${r.v}" aria-pressed="${S.range===r.v}">${r.l}</button>`).join('');
+  const tg=Object.entries(B().tags).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  $('tags').innerHTML=tg.length?tg.map(([k,v])=>`<span class="chip">${esc(k)} · ${v}</span>`).join(''):'<span class="small">아직 기록이 없어요</span>';
+  const b=$('goWrong');b.disabled=!pend;
+  b.innerHTML=pend?`오답 집중 풀이 <span style="background:var(--or);color:#fff;border-radius:10px;padding:1px 9px;font-size:13px">${pend}종</span>`:'오답 집중 풀이 · 대기 없음';
+  b.className='btn '+(pend?'oline':'sec');
+}
+$('dirSeg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;S.dir=b.dataset.d;save();renderHome()});
+$('ranges').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.range=+b.dataset.r;save();renderHome()});
+$('goAll').addEventListener('click',()=>start('all'));
+$('goWrong').addEventListener('click',()=>start('wrong'));
+$('goLog').addEventListener('click',()=>{renderLog();show('log')});
+
+/* ---------- answers & alignment ---------- */
+const accepts=d=>KOR()?d.names:[d.g];
+const clean=v=>KOR()?nz(v):v.trim();
+function align(a,b){
+  a=[...a];b=[...b];
+  const n=a.length,m=b.length,dp=[];
+  for(let i=0;i<=n;i++){dp[i]=[i];for(let j=1;j<=m;j++)dp[i][j]=i?0:j}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)dp[i][j]=Math.min(dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1),dp[i-1][j]+1,dp[i][j-1]+1);
+  const ops=[];let i=n,j=m;
+  while(i||j){
+    if(i&&j&&dp[i][j]===dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){ops.push({t:a[i-1]===b[j-1]?'m':'s',u:a[i-1],c:b[j-1],k:j-1});i--;j--}
+    else if(j&&dp[i][j]===dp[i][j-1]+1){ops.push({t:'d',c:b[j-1],k:j-1});j--}
+    else{ops.push({t:'i',u:a[i-1],k:j});i--}
+  }
+  ops.reverse();ops.cost=dp[n][m];return ops;
+}
+const target=(d,v)=>{const ac=accepts(d);let best=ac[0],bc=1e9;for(const t of ac){const c=align(v,t).cost;if(c<bc){bc=c;best=t}}return best};
+const V='aeiouy';
+function tagOf(o,b){
+  if(KOR())return'국명 철자';
+  const k=o.k,c=b[k]||'',L=b.toLowerCase();
+  if(o.t==='s'&&o.u.toLowerCase()===o.c.toLowerCase())return'대소문자';
+  const dig=x=>(L[x]==='h'&&'pctr'.includes(L[x-1]||'#'))||('pctr'.includes(L[x]||'#')&&L[x+1]==='h');
+  if(dig(k)||(o.t==='i'&&(dig(k-1)||o.u.toLowerCase()==='h')))return'ph·th·ch';
+  if(o.t==='d'&&(c===b[k-1]||c===b[k+1]))return'겹자음 빠짐';
+  if(o.t==='i'&&(o.u===b[k-1]||o.u===b[k]))return'글자 겹쳐 씀';
+  if(o.t==='s'&&V.includes(o.u.toLowerCase())&&V.includes(o.c.toLowerCase()))return'모음 혼동';
+  if((o.t==='d'&&V.includes(c.toLowerCase()))||(o.t==='i'&&V.includes(o.u.toLowerCase())))return'모음 혼동';
+  return'기타 철자';
+}
+function describe(ops){
+  const out=[];
+  for(const o of ops){
+    if(o.t==='m')continue;
+    if(o.t==='d')out.push(`${o.k+1}번째 ‘${o.c}’ 빠짐`);
+    else if(o.t==='i')out.push(`‘${o.u}’ 하나 더 씀 (${o.k}번째 뒤)`);
+    else if(o.u.toLowerCase()===o.c.toLowerCase())out.push(`${o.k+1}번째 ‘${o.c}’ 대소문자`);
+    else out.push(`${o.k+1}번째 ‘${o.c}’ 자리에 ‘${o.u}’`);
+  }
+  return out.length>3?[...out.slice(0,3),`외 ${out.length-3}곳`]:out;
+}
+
+/* ---------- play ---------- */
+let G=null,phase='ask',timer=0;
+const ans=$('ans'),copy=$('copy');
+function start(mode,ids){
+  let pool=ids?ids.map(i=>D[i]):inRange();
+  if(mode==='wrong'&&!ids)pool=pool.filter(d=>B().items[d.id]&&B().items[d.id].pend);
+  if(!pool.length){toast('풀 문제가 없어요');return}
+  const deck=pool.map(d=>({id:d.id,retry:false}));
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  G={deck,i:0,total:pool.length,done:0,firstOk:0,missed:[],combo:0,best:0,mode,hint:0,hpos:new Set(),tgt:''};
+  const k=KOR();
+  $('play').classList.toggle('kor',k);
+  $('ansLabel').textContent=k?'국명':'속명';
+  $('ansHint').textContent=k?'띄어쓰기는 보지 않음 · 한 글자라도 다르면 오답':'첫 글자 대문자 · 한 글자라도 다르면 오답';
+  for(const el of[ans,copy])el.setAttribute('lang',k?'ko':'en');
+  $('mode').textContent=(k?'국명 쓰기 · ':'')+(mode==='wrong'?'오답 집중 풀이':(RANGES.find(r=>r.v===S.range)||RANGES[0]).l.split(' · ')[0]);
+  show('play');ask();ans.focus();
+}
+function hud(){
+  $('pbar').style.width=(G.done/G.total*100)+'%';
+  $('pcount').textContent=`${G.done}/${G.total}`;
+  const c=$('combo');
+  if(phase==='fix'){c.textContent='연속 끊김';c.style.cssText='background:var(--osoft);color:var(--otext)'}
+  else if(G.combo){c.textContent=`연속 ${G.combo}`;c.style.cssText=phase==='correct'?'background:var(--green);color:#fff':'background:var(--gsoft);color:var(--gtext)'}
+  else{c.textContent='';c.style.cssText=''}
+}
+function setHintBadge(){const n=$('hintN');n.hidden=!G.hint;n.textContent=G.hint;$('hintBtn').lastChild.previousSibling.textContent=G.hint?'한 글자 더':'힌트 한 글자'}
+function ask(){
+  clearTimeout(timer);phase='ask';
+  const cur=G.deck[G.i],d=D[cur.id];
+  G.hint=0;G.hpos=new Set();G.tgt='';setHintBadge();
+  $('stage').innerHTML=KOR()
+    ?`<span class="small">${cur.retry?'다시 나온 종 · ':''}학명</span><div style="font-size:clamp(28px,8.5vw,38px);line-height:1.15">${sci(d)}</div>`
+    :`<span class="small">${cur.retry?'다시 나온 종 · ':''}국명</span><h1 style="font-size:clamp(32px,10vw,44px)">${esc(d.k)}</h1>`;
+  $('after').innerHTML='';
+  $('acts').style.gridTemplateColumns='';$('hintBtn').hidden=false;
+  $('ansBtn').textContent='확인';$('ansHint').hidden=false;
+  ans.value='';ans.classList.remove('ok');hud();
+}
+function nextQ(keep){
+  G.i++;
+  if(G.i>=G.deck.length){finish();return}
+  ask();if(keep)ans.value=keep;
+}
+$('hintBtn').addEventListener('click',()=>{
+  if(phase!=='ask')return;
+  const d=D[G.deck[G.i].id],v=KOR()?nz(ans.value):ans.value.replace(/^\s+/,'');
+  const ac=accepts(d);
+  let t=G.tgt||ac[0],best=-1;
+  if(!G.tgt)for(const a of ac){let p=0;while(p<v.length&&p<a.length&&v[p]===a[p])p++;if(p>best){best=p;t=a}}
+  G.tgt=t;
+  const A=[...t],U=[...v];let p=0;while(p<U.length&&p<A.length&&U[p]===A[p])p++;
+  if(p>=A.length){toast('이미 다 맞게 썼어요. 확인을 누르세요');ans.focus();return}
+  G.hint++;G.hpos.add(p);
+  ans.value=A.slice(0,p+1).join('');
+  setHintBadge();
+  const b=$('hintBtn');b.classList.remove('shake');
+  ans.focus();try{ans.setSelectionRange(ans.value.length,ans.value.length)}catch(e){}
+});
+$('ansForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(phase==='correct'){nextQ();ans.focus();return}
+  if(phase!=='ask')return;
+  const v=clean(ans.value);
+  if(!v){ans.classList.remove('shake');void ans.offsetWidth;ans.classList.add('shake');return}
+  const cur=G.deck[G.i],d=D[cur.id],x=it(d.id);x.seen=1;
+  if(!cur.retry)G.done++;
+  const ac=accepts(d);
+  if(ac.includes(v)){
+    const used=G.hint;
+    if(used){
+      // 힌트로 완성: 통과로 치지 않고 판 끝에 다시 냄
+      x.pend=true;x.tgt=v;x.wrong++;x.lk='hint';x.lh=used;for(const p of G.hpos)x.pos[p]=(x.pos[p]||0)+1;
+      B().tags['힌트 사용']=(B().tags['힌트 사용']||0)+1;
+      if(!cur.retry)G.missed.push(d.id);
+      G.deck.push({id:d.id,retry:true});
+    }else{
+      if(!cur.retry){x.pend=false;G.firstOk++}
+      G.combo++;G.best=Math.max(G.best,G.combo);
+    }
+    save();phase='correct';
+    const main=KOR()?`<span style="font-weight:900;font-size:clamp(28px,8vw,36px)">${esc(d.k)}</span><span style="font-size:18px">${sci(d)}</span>`
+      :`<span style="font-weight:700;font-size:16px">${esc(d.k)}</span><span class="it" style="font-size:clamp(30px,9vw,40px);line-height:1.1">${esc(d.g)} <span style="font-size:.5em;color:var(--mute)">${esc(d.t)}</span></span>`;
+    $('stage').innerHTML=`<div class="check${used?' h':''}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      ${used?`<span style="font-weight:700;font-size:14px;color:var(--amb)">힌트 ${used}글자로 완성 · 판 끝에 다시 나와요</span>`:''}
+      ${main}<span class="small">${esc(d.f)}</span>`;
+    ans.value='';ans.classList.add('ok');$('ansBtn').textContent='바로 다음';$('ansHint').hidden=true;
+    $('hintBtn').hidden=true;$('acts').style.gridTemplateColumns='1fr';hud();
+    timer=setTimeout(()=>{if(phase==='correct')nextQ()},used?2200:1300);
+    return;
+  }
+  // wrong
+  x.wrong++;x.last=v;x.lk='wrong';x.pend=true;G.combo=0;
+  if(!cur.retry)G.missed.push(d.id);
+  G.deck.push({id:d.id,retry:true});
+  const other=KOR()?D.find(o=>o.id!==d.id&&o.names.includes(v)):D.find(o=>o.g.toLowerCase()===v.toLowerCase()&&o.g!==d.g);
+  const tags=new Set();
+  let tgt;
+  const head=`<div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:8px"><h1 style="font-size:${KOR()?'22px':'28px'};text-align:left">${KOR()?sci(d):esc(d.k)}</h1><span class="pill" style="background:var(--osoft);color:var(--otext);flex:none">${other?'오답 · 다른 '+(KOR()?'종':'속'):'오답'}</span></div>`;
+  if(other){
+    tgt=accepts(d)[0];x.conf=KOR()?other.k:other.g;tags.add(KOR()?'다른 종과 혼동':'다른 속과 혼동');
+    const mine=KOR()?`<b>${esc(other.k)}</b><span style="font-size:15px">${sci(other)}</span>`:`<b>${esc(D.filter(o=>o.g===other.g).map(o=>o.k).join(', '))}</b><span class="it" style="font-size:24px;color:var(--otext)">${esc(other.g)}</span>`;
+    const right=KOR()?`<b style="font-size:20px">${esc(d.k)}</b><span style="font-size:15px">${sci(d)}</span>`:`<b>${esc(d.k)}</b><span class="it" style="font-size:24px">${esc(d.g)}</span>`;
+    $('stage').innerHTML=head+`<div class="card" style="width:100%;display:flex;flex-direction:column;gap:12px;text-align:left">
+        <span style="font-size:14px">내가 쓴 <b style="color:var(--otext)">${esc(v)}</b>는 다른 종의 ${KOR()?'국명':'속명'}이에요.</span>
+        <div class="pair"><div style="border:2px solid var(--ink)"><span class="small" style="font-size:12px">이번 문제 정답</span>${right}</div>
+        <div style="border:1px dashed var(--or);background:var(--osoft)"><span class="small" style="font-size:12px">내가 쓴 것</span>${mine}</div></div></div>`;
+  }else{
+    tgt=target(d,v);
+    const ops=align(v,tgt);
+    for(const o of ops){if(o.t==='m')continue;tags.add(tagOf(o,tgt));const k=o.t==='i'?Math.max(0,o.k-1):o.k;x.pos[k]=(x.pos[k]||0)+1}
+    const avail=Math.min(window.innerWidth,480)-40-34,cols=ops.length,w=Math.min(KOR()?32:26,Math.floor(avail/cols)),fz=Math.max(12,Math.min(20,Math.floor(w*.8)));
+    const top=ops.map(o=>o.t==='m'?`<span class="cl">${esc(o.u)}</span>`:o.t==='d'?'<span class="cl miss"></span>':`<span class="cl bad">${esc(o.u)}</span>`).join('');
+    const bot=ops.map(o=>o.t==='i'?'<span class="cl"></span>':`<span class="cl${o.t==='m'?'':' bad'}">${esc(o.c)}</span>`).join('');
+    const grid=h=>`<div class="cmp mono" style="grid-template-columns:repeat(${cols},${w}px);font-size:${fz}px;font-weight:${h}">`;
+    const alt=accepts(d).length>1?`<span class="small" style="font-size:12px">${esc(d.k)} 모두 정답</span>`:'';
+    $('stage').innerHTML=head+`<div class="card" style="width:100%;display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px">
+        <span class="small" style="font-size:12px">내 답</span>${grid(500)}${top}</div>
+        <span class="small" style="font-size:12px">정답</span>${grid(700)}${bot}</div>${alt}</div>`;
+    $('after').innerHTML=`<div style="font-size:14px;font-weight:700;color:var(--otext);line-height:1.7">${describe(ops).map(esc).join('<br>')}</div>`;
+  }
+  x.tgt=tgt;G.tgt=tgt;
+  for(const t of tags)B().tags[t]=(B().tags[t]||0)+1;
+  save();
+  phase='fix';hud();
+  $('copyForm').hidden=false;copy.value='';copy.placeholder=tgt;copy.classList.remove('ok');$('copyBtn').disabled=true;$('copyBtn').className='btn';
+  copy.focus();$('ansForm').hidden=true;fitSoon();
+});
+ans.addEventListener('input',()=>{if(phase==='correct'){const v=ans.value;nextQ(v)}});
+const copyOk=()=>clean(copy.value)===G.tgt;
+copy.addEventListener('input',()=>{const ok=copyOk();copy.classList.toggle('ok',ok);$('copyBtn').disabled=!ok;$('copyBtn').className='btn'+(ok?' pri':'')});
+$('copyForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!copyOk()){copy.classList.remove('shake');void copy.offsetWidth;copy.classList.add('shake');return}
+  $('ansForm').hidden=false;ans.focus();$('copyForm').hidden=true;
+  nextQ();fitSoon();
+});
+$('quit').addEventListener('click',()=>{clearTimeout(timer);G=null;$('copyForm').hidden=true;$('ansForm').hidden=false;document.activeElement.blur();renderHome();show('home')});
+
+/* ---------- end ---------- */
+function finish(){
+  clearTimeout(timer);phase='end';document.activeElement.blur();
+  const m=G.missed,k=KOR();
+  $('end').innerHTML=`<div class="bar"><span class="small">${esc($('mode').textContent)}</span></div>
+  <div><span class="small">이번 판 결과</span><h1 style="font-size:34px;margin-top:4px">${G.total}종 중 ${G.firstOk}종 한 번에</h1>
+  <p style="margin:6px 0 0;color:var(--mute);font-size:14px">최고 연속 ${G.best} · 다시 쓴 종 ${m.length}</p></div>
+  ${m.length?`<div class="card" style="padding:0;overflow:hidden">${m.map(id=>{const d=D[id],x=B().items[id];return`<div class="row"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${esc(d.k)}</b><span class="it" style="font-size:20px">${esc(d.g)}${k?' '+esc(d.t):''}</span></div><span class="small" style="font-size:12px">${x.lk==='hint'?`힌트 ${x.lh}글자로 완성`:`처음 쓴 답 <s>${esc(x.last)}</s>`}</span></div>`}).join('')}</div>`:`<div class="card" style="text-align:center;font-weight:700;color:var(--gtext)">전부 한 번에 썼어요</div>`}
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+    ${m.length?`<button class="btn ora" id="again">틀린 ${m.length}종 바로 다시</button>`:''}
+    <button class="btn sec" id="home2">홈으로</button></div>`;
+  const ids=m.slice();
+  if(m.length)$('again').onclick=()=>start('wrong',ids);
+  $('home2').onclick=()=>{renderHome();show('home')};
+  show('end');
+}
+
+/* ---------- log ---------- */
+let resetArm=0;
+function hl(g,pos){
+  const A=[...g];let h='',on=false;
+  for(let i=0;i<A.length;i++){const bad=pos[i]>0;if(bad&&!on){h+='<span class="hl">';on=true}if(!bad&&on){h+='</span>';on=false}h+=esc(A[i])}
+  return h+(on?'</span>':'');
+}
+function renderLog(){
+  const k=KOR(),I=B().items;
+  const rows=D.filter(d=>I[d.id]&&(I[d.id].wrong||Object.keys(I[d.id].pos).length)).sort((a,b)=>{const x=I[a.id],y=I[b.id];return(y.pend-x.pend)||(y.wrong-x.wrong)});
+  const pend=rows.filter(d=>I[d.id].pend).length;
+  const tg=Object.entries(B().tags).sort((a,b)=>b[1]-a[1]);
+  $('log').innerHTML=`<div class="bar" style="gap:4px"><button class="ib" id="back" aria-label="홈으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:20px;flex:1">오답 노트 <span class="small">· ${k?'국명 쓰기':'속명 쓰기'}</span></h1></div>
+  ${tg.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">${tg.map(([t,v])=>`<span class="chip">${esc(t)} · ${v}</span>`).join('')}</div>`:''}
+  ${rows.length?`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute)"><span>오답 대기 ${pend}종 · 틀린 횟수 순</span><span>주황 = 틀렸던 자리</span></div>
+  <div class="card" style="padding:0;overflow:hidden">${rows.map(d=>{const x=I[d.id],t=x.tgt||accepts(d)[0];return`<div class="row" style="${x.pend?'':'opacity:.62'}">
+    <div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:15px">${k?sci(d):esc(d.k)}</b><span style="font-size:12px;font-weight:700;flex:none;color:${x.pend?'var(--otext)':'var(--mute)'}">${x.pend?'대기':'해결'} · ${x.wrong}회</span></div>
+    <span class="mono" style="font-size:17px;font-weight:700">${hl(t,x.pos)}</span>
+    <span class="small" style="font-size:12px">${x.lk==='hint'?`최근: 힌트 ${x.lh}글자로 완성`:`최근 답 <s>${esc(x.last)}</s>`}${x.conf?` · 혼동 <b style="color:var(--otext)">${esc(x.conf)}</b>`:''}</span></div>`}).join('')}</div>`
+  :'<div class="card" style="text-align:center;color:var(--mute)">아직 틀린 종이 없어요</div>'}
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+    ${pend?`<button class="btn ora" id="logGo">오답 집중 풀이 시작 · ${pend}종</button>`:''}
+    <details class="card" style="padding:12px 14px"><summary style="cursor:pointer;font-weight:700;font-size:14px;min-height:28px">기록 옮기기 (다른 기기·브라우저로)</summary>
+      <p style="font-size:13px;color:var(--mute);margin:8px 0">이 기기에서 ‘기록 코드 복사’를 누르고, 옮길 기기에서 이 칸에 붙여넣은 뒤 ‘불러오기’를 누르세요. 두 방향 기록이 모두 옮겨지고, 그 기기의 기존 기록은 덮어씁니다.</p>
+      <textarea id="bk" rows="3" style="width:100%;font:12px/1.4 'JetBrains Mono',monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)" placeholder="기록 코드를 여기에 붙여넣기"></textarea>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><button class="btn sec" id="bkCopy" style="height:48px;font-size:15px">기록 코드 복사</button><button class="btn sec" id="bkLoad" style="height:48px;font-size:15px">불러오기</button></div></details>
+    <button class="link" id="reset" style="color:var(--mute)">이 방향 기록 지우기</button></div>`;
+  $('bkCopy').onclick=async()=>{const t=packS();$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('기록 코드를 복사했어요')}catch(e){$('bk').select();toast('칸의 코드를 길게 눌러 복사하세요')}};
+  $('bkLoad').onclick=()=>{try{const n=unpackS($('bk').value);S=n;save();renderLog();toast('기록을 불러왔어요')}catch(e){toast('코드가 올바르지 않아요')}};
+  $('back').onclick=()=>{renderHome();show('home')};
+  if(pend)$('logGo').onclick=()=>start('wrong',rows.filter(d=>I[d.id].pend).map(d=>d.id));
+  $('reset').onclick=e=>{
+    if(Date.now()-resetArm<4000){S[S.dir]={items:{},tags:{}};save();renderLog();toast('기록을 지웠어요');resetArm=0}
+    else{resetArm=Date.now();e.target.textContent='한 번 더 누르면 이 방향 기록이 모두 지워져요';e.target.style.color='var(--otext)'}
+  };
+}
+
+renderHome();show('home');
+}
+</script>
+</body>
+</html>
